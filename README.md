@@ -1,64 +1,67 @@
 # Fenix
 
-*How fast can you scan drill cores before mineral identification suffers?*  
+*We investigate how fast you can scan drill cores before it affects mineral identification accuracy.*  
 In collaboration with **TerraCore**.
 
-> **Impact of variable frame rate on downstream hyperspectral tasks: denoising and clustering.**
+> **Impact of variable frame rate on downstream hyperspectral image processing tasks: denoising and clustering**
 
-Scanning faster raises throughput and cuts cost, but it usually lowers mineral identification accuracy. This project measures that trade-off.
+# Motivation
 
-## Data
+Scanning drill cores fast means increased throughput and reduced costs, but that usually comes at the cost of decreased mineral identification accuracy. We provide the quantitative framework around it.
 
-Four scans of the **same core tray**, each at a higher frame rate, taken with Specim's **AisaFENIX** hyperspectral camera on a SisuROCK scanning workstation.
+# Data
 
-| Scan | Frame rate |
+- We are provided with **4 drill core scans** of the same core tray, each at an increasing frame rate.
+- The scans are acquired using Specim's **AisaFENIX** hyperspectral camera and the **SisuROCK** workstation scanning system.
+- Generally, a camera's frame rate is set in proportion to the scanner's scanning speed to ensure the desired square pixels.
+
+# Camera
+
+AisaFENIX is a single optics, dual spectrograph hyperspectral camera that captures the electromagnetic spectrum in the VNIR and SWIR ranges:
+
+| Range | Detector |
 |---|---|
-| Core 30 | 26.5 Hz |
-| Core 40 | 35.2 Hz |
-| Core 50 | 43.9 Hz |
-| Core 60 | 52.6 Hz |
+| VNIR | CMOS |
+| SWIR | Stirling-cooled MCT |
 
-The frame rate is set in proportion to the scanning speed, so the pixels stay square.  
-AisaFENIX is a single-optics, dual-spectrograph camera covering 448 bands:
+# Method
 
-- **VNIR** (bands 0–173): CMOS detector
-- **SWIR** (bands 174–447): Stirling-cooled MCT detector
+At the center of this study, there are 5 steps:
 
-## Pipeline
+1. **Pre-processing:** a pipeline specific to the single optics, dual detector architecture of AisaFENIX.
+2. **Noise and blur estimation:** two quantities we expect to increase with frame rate.
+3. **Synthetic noise modelling:** a meticulous approach for the denoising study, using dark and white calibration frames and image estimators, guided by the physics of the CMOS and MCT detectors, respectively.
+4. **Denoising:** use of model-based and hybrid denoisers.
+5. **Clustering:** an unsupervised approach to detect minerals.
 
-```mermaid
-flowchart LR
-    A[Raw scans] --> B[1 Pre-processing] --> C[2 Noise and blur estimation] --> D[3 Synthetic noise] --> E[4 Denoising] --> F[5 Clustering] --> G[Minerals]
-```
+# Results
 
-1. **Pre-processing** built for the single-optics, dual-detector design.
-2. **Noise and blur estimation**, the two quantities expected to grow with frame rate.
-3. **Synthetic noise modelling**, from dark and white calibration frames and image estimators, following the physics of each detector (CMOS and MCT).
-4. **Denoising** with model-based and hybrid denoisers.
-5. **Unsupervised clustering** to find the minerals.
+We show that an increase in frame rate essentially does not limit mineral identification:
 
-## Result
+- **Noise** stays flat.
+- **Blur** remains under one pixel.
+- Hence, the same **minerals** are found at every frame rate, within ±<x> % accuracy.
 
-Frame rate does not limit mineral identification: **noise stays flat** and **blur stays under one pixel**, so the same minerals are found at every frame rate (within ±&lt;x&gt; %).
+> **Recommendation:** use the maximum **53 Hz** for maximum throughput at the current integration time settings.
 
-**Recommendation:** scan at the maximum **53 Hz** for the highest throughput at the current integration times.
+# Limitation
 
-## The real limit
+What limits the scanning itself, and eventually the downstream tasks, is the **fixed integration time**. By theory alone, you cannot go past 53 Hz with the same fixed integration times without losing much of the spectral bands/information.
 
-The limit is the **fixed integration time**, not the frame rate. At 53 Hz each frame lasts 19 ms:
+At 53 Hz (one frame every 19 ms):
 
-| Detector | Integration | Time left to read out |
+| Detector | Integration time | Idle time per frame |
 |---|---|---|
-| VNIR | 13 ms | 6 ms |
-| SWIR | 17 ms | 2 ms |
+| VNIR | 13 ms | about 6 ms |
+| SWIR | 17 ms | about 2 ms |
 
-That is not enough to read all 448 bands, so going past 53 Hz without shorter integration times would lose spectral bands.
+This is not sufficient to read out all **448** spectral bands.
 
-## Repository
+# Repository
 
 ```
-Pre-Processing/                   pipeline, diagnostics, fenix_core.py
-Degradation/Noise Estimation/     calibration frames, image estimators, noise_core.py
+Pre-Processing/                        pipeline, diagnostics, fenix_core.py
+Degradation/Noise Estimation/          calibration frames, image estimators, noise_core.py
 Denoising/Synthetic Noise Modelling/   synthetic cubes, synth_core.py
 ```
 
@@ -69,6 +72,6 @@ python "Degradation/Noise Estimation/test_image_estimators.py"
 python "Denoising/Synthetic Noise Modelling/test_synth_core.py"
 ```
 
-## License
+# License
 
 MIT
