@@ -13,7 +13,7 @@ The scan are accquired using Specim's *AsiaFenix* Hyperspectral camera and the S
 
 *AsiaFenix* is a single optics, dual spectrograph hyperspectral camera that captures eletromagnetic spectrum in the VNIR, SWIR range;  
 *VNIR* using its *CMOS detector*.  
-*SWIR* using its Stirling Cooled *MCT detector.
+*SWIR* using its Stirling Cooled *MCT* detector.
 
 At the center of this study, there are 5 steps:
 
@@ -24,10 +24,10 @@ At the center of this study, there are 5 steps:
 4. Use of *model* based and *hybrid* denoisers.
 5. An *unspervised* clustering apporach to detect minerals.
 
-We *show* that increase in frame rate essentially does not limit mineral identification; *Noise* stays flat and *blur* remains under one pixel. Hene, the same *minerals* are found at at every *frame rate* within +- accuracy.
+We *show* that increase in frame rate essentially does not limit mineral identification; *Noise* stays flat and *blur* remains under one pixel. Hence, the same *minerals* are found at at every *frame rate* within +- accuracy.
 
 *We reccomend to use the maximum 53 Hz for maximum throughput within the current *integration times* setting.
 
 What limits, however, the scanning itself and eventually the downstream tasks, is the *fixed integration times*. By *theory* alone, you cannot go past *53 Hz* with the same *fixed* integration times, without loosing much of the spectral bands/information.
 
-53 Hz: 13 ms *VMIR* , 17ms *SWIR* corresponds to *x* idle time, not sufficient to read all *448* spectral bands.
+"53 Hz: 13 ms *VMIR* , 17ms *SWIR*" corresponds to *x* idle time, not sufficient to read all *448* spectral bands.
