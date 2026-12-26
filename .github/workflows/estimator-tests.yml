@@ -1,0 +1,20 @@
+# Runs the synthetic estimator check whenever noise_core or the test changes.
+name: estimator-tests
+on:
+  push:
+    paths: ["Degradation Estimation/Noise Estimation/noise_core.py",
+            "Degradation Estimation/Noise Estimation/test_image_estimators.py",
+            ".github/workflows/estimator-tests.yml"]
+  pull_request:
+    paths: ["Degradation Estimation/Noise Estimation/noise_core.py",
+            "Degradation Estimation/Noise Estimation/test_image_estimators.py"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "numpy==2.1.3" "scipy==1.16.3"      # the Kaggle versions
+      - run: python "Degradation Estimation/Noise Estimation/test_image_estimators.py"
