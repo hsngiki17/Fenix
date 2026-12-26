@@ -1,0 +1,25 @@
+# Runs the synthetic check of synth_core (no data needed) whenever the module, its test or this file changes.
+name: synth-tests
+
+on:
+  push:
+    paths:
+      - "Degradation/Synthetic Noise/synth_core.py"
+      - "Degradation/Synthetic Noise/test_synth_core.py"
+      - ".github/workflows/synth-tests.yml"
+  pull_request:
+    paths:
+      - "Degradation/Synthetic Noise/synth_core.py"
+      - "Degradation/Synthetic Noise/test_synth_core.py"
+      - ".github/workflows/synth-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install numpy==2.1.3          # as on Kaggle (Cell 2): same random streams
+      - run: python "Degradation/Synthetic Noise/test_synth_core.py"
